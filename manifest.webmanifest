@@ -1,0 +1,21 @@
+{
+  "name": "معاكي — رفيقتك في الحمل",
+  "short_name": "معاكي",
+  "description": "متابعة الحمل أسبوع بأسبوع: عدّاد الأسبوع وحجم البيبي، سجل للأعراض والوزن، ملاحظات، ونصيحة يومية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FFF7F1",
+  "theme_color": "#FFF7F1",
+  "categories": ["health", "lifestyle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

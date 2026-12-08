@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معاكي — رفيقتك في الحمل</title>
+<meta name="description" content="متابعة الحمل أسبوع بأسبوع: عدّاد الأسبوع وحجم البيبي، سجل للأعراض والوزن، ملاحظات، ونصيحة يومية.">
+<meta name="theme-color" content="#FFF7F1">
+<link rel="icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="معاكي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg1:#FFF9F4; --bg2:#FFE9DC; --bg3:#FFDCCB;
+  --coral:#DE6A4E; --coral-soft:#F3A98F; --peach:#FFD9C4;
+  --deep:#3B2A24; --muted:#8C7369; --faint:#B39C92;
+  --card:rgba(255,255,255,.82); --line:rgba(59,42,36,.09);
+  --shadow:0 10px 30px rgba(190,120,90,.12);
+  --radius:24px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"SF Arabic","Geeza Pro",system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  color:var(--deep);
+  background:
+    radial-gradient(120% 70% at 80% -10%, #FFE3D2 0%, rgba(255,227,210,0) 60%),
+    radial-gradient(90% 60% at 10% 0%, #FFF0E4 0%, rgba(255,240,228,0) 55%),
+    linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:480px;margin:0 auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom));}
+.num{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+.top .date{font-size:15px;color:var(--muted);font-weight:600}
+.iconbtn{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.6);display:grid;place-items:center;color:var(--deep);cursor:pointer;padding:0}
+.iconbtn:active{transform:scale(.96)}
+svg{display:block}
+
+/* week strip */
+.strip{display:flex;gap:6px;justify-content:space-between;margin:0 0 18px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 9px;border-radius:16px;border:1px solid transparent;color:var(--muted);font-size:12px}
+.day b{font-size:14px;font-weight:700;color:var(--deep)}
+.day.today{background:rgba(255,255,255,.9);border-color:var(--line);box-shadow:0 6px 16px rgba(190,120,90,.10);color:var(--coral)}
+.day.today b{color:var(--coral)}
+
+/* hero */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:20px 18px 22px;text-align:center;backdrop-filter:blur(6px)}
+.tri{display:inline-block;font-size:12px;font-weight:700;color:#9A5B45;background:#FFE7DA;border-radius:999px;padding:4px 12px}
+.ring-wrap{position:relative;width:186px;height:186px;margin:12px auto 6px}
+.ring{width:100%;height:100%;transform:rotate(-90deg) scaleX(-1)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:#F6DCCF}
+.ring .fg{stroke:var(--coral);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wk{font-size:56px;font-weight:800;line-height:1;letter-spacing:-1px}
+.wkl{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
+.size{font-size:19px;font-weight:700;margin:6px 0 2px}
+.len{font-size:13px;color:var(--muted);margin:0}
+.note{font-size:14.5px;color:#5C463D;margin:14px 0 0;text-align:right;line-height:1.85}
+.left{font-size:12px;color:var(--faint);margin:12px 0 0}
+
+/* quick actions */
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer;color:var(--deep);font-family:inherit}
+.act .circle{width:58px;height:58px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 8px 18px rgba(190,120,90,.13)}
+.act:active .circle{transform:scale(.95)}
+.act span{font-size:12px;color:#6B534A;font-weight:600}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px;backdrop-filter:blur(6px)}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral-soft)}
+.tip-text{font-size:15px;margin:0;color:#4E3A32;line-height:1.9}
+.legal{font-size:12.5px;color:#8A6E63;line-height:1.8;margin:0}
+.legal b{color:#7A5648}
+
+/* forms */
+label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+input[type=date],input[type=number],input[type=text],textarea{
+  width:100%;font-family:inherit;font-size:16px;color:var(--deep);
+  background:#fff;border:1px solid #F0DACE;border-radius:14px;padding:12px 14px;outline:none;
+}
+input:focus,textarea:focus{border-color:var(--coral-soft);box-shadow:0 0 0 3px rgba(222,106,78,.12)}
+textarea{min-height:96px;resize:vertical;line-height:1.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(180deg,#E8795A,#D65F44);border:0;border-radius:16px;padding:13px 20px;cursor:pointer;box-shadow:0 8px 18px rgba(214,95,68,.25);width:100%}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(255,255,255,.85);color:var(--deep);border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:#fff;color:#B4402C;border:1px solid #F3CFC5;box-shadow:none}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:inherit;font-size:13.5px;color:#6B534A;background:#fff;border:1px solid #F0DACE;border-radius:999px;padding:9px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:#FFE3D5;border-color:#F0B79C;color:#A34A32;font-weight:700}
+
+/* list */
+.item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .body{flex:1;min-width:0}
+.item .t{font-size:14.5px;font-weight:600}
+.item .d{font-size:12px;color:var(--faint);margin-top:2px}
+.del{border:0;background:none;color:#B98D80;font-size:13px;cursor:pointer;padding:4px 2px;font-family:inherit}
+.empty{font-size:13.5px;color:var(--faint);text-align:center;padding:14px 0}
+
+/* weeks list */
+.wrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 2px;font-family:inherit;cursor:pointer;color:var(--deep)}
+.wrow:last-child{border-bottom:0}
+.wrow .n{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#FFEADD;display:grid;place-items:center;font-weight:800;font-size:14px;color:#A9533A}
+.wrow.now .n{background:var(--coral);color:#fff}
+.wrow .s{flex:1;min-width:0}
+.wrow .s b{font-size:14.5px;font-weight:700;display:block}
+.wrow .s small{font-size:12px;color:var(--faint);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* nav */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;padding:9px 10px calc(13px + env(safe-area-inset-bottom));
+  background:rgba(255,250,246,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.nav-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:6px 0;color:#B7A199;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.nav button.on{color:var(--coral)}
+.nav svg{width:23px;height:23px}
+
+/* misc */
+.hidden{display:none!important}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;font-family:inherit;font-size:14px;color:var(--muted);font-weight:600;padding:6px 0;cursor:pointer;margin-bottom:4px}
+.chart{width:100%;height:110px;margin-top:8px}
+.small{font-size:12.5px;color:var(--faint);line-height:1.7}
+.center{text-align:center}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;color:#9A5B45;background:#FFE7DA;border-radius:999px;padding:3px 10px}
+.setup-hero{text-align:center;padding:26px 6px 6px}
+.setup-hero h1{font-size:26px;margin:14px 0 8px;font-weight:800;letter-spacing:-.3px}
+.setup-hero p{font-size:14.5px;color:var(--muted);margin:0 auto;max-width:300px;line-height:1.9}
+.mark{width:74px;height:74px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 35% 30%,#FFE7D8,#F3A98F);display:grid;place-items:center;box-shadow:0 12px 26px rgba(200,120,90,.25)}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="nav" id="nav"></nav>
+<script>
+"use strict";
+
+/* ============ المحتوى: 40 أسبوع ============ */
+var WEEKS = [
+ {w:1, size:"لسه مفيش حاجة تتقاس", len:null, note:"الحمل بيتحسب من أول يوم في آخر دورة، فالأسبوع الأول هو أسبوع الدورة نفسها. لسه مفيش بيبي، جسمك بس بيجهّز بويضة جديدة."},
+ {w:2, size:"لسه مفيش حاجة تتقاس", len:null, note:"قرب وقت التبويض. لو البويضة اتلقحت، بداية الحمل الحقيقية بتكون هنا، والأسبوعين دول بيمروا من غير ما تحسي بحاجة."},
+ {w:3, size:"أصغر من حبة السمسم", len:0.1, note:"البويضة الملقحة بتتقسم لخلايا كتير وهي ماشية في قناة فالوب ناحية الرحم، وبتدور على مكان تستقر فيه."},
+ {w:4, size:"حبة الخشخاش", len:0.1, note:"الكيس اللي حوالين الجنين بيبدأ يتكوّن، والمشيمة بتبدأ تاخد شكلها. في الأسبوع ده ممكن يبدأ يتأخر عليكِ الدورة."},
+ {w:5, size:"حبة السمسم", len:0.2, note:"قلب البيبي بيبدأ ينبض لأول مرة، بس لسه أصغر من إنه يبان في السونار العادي."},
+ {w:6, size:"حبة العدس", len:0.6, note:"بيبدأ يتكوّن راس وأطراف صغيرة، وأعصاب الجسم بتبدأ تتشكل. الغثيان ممكن يبدأ من هنا."},
+ {w:7, size:"حبة التوت الأزرق", len:1.3, note:"المخ بيتكوّن بسرعة كبيرة، وبتظهر براعم اليدين والرجلين. البيبي لسه بحجم حبة صغيرة قوي."},
+ {w:8, size:"حبة الفاصوليا", len:1.6, note:"الأصابع بتبدأ تتكوّن، والقلب بينبض بسرعة أعلى من نبضك، وده طبيعي في المرحلة دي."},
+ {w:9, size:"حبة العنب", len:2.3, note:"بيبدأ يتحرك، بس الحركة لسه خفيفة جدًا إنك تحسيها. كل الأعضاء الأساسية اتكوّنت، وبعد كده بتكبر وتشتغل."},
+ {w:10, size:"حبة الفراولة", len:3.1, note:"المفاصل بقت شغالة، والأظافر بتبدأ تطلع. دي فترة تكوين مهمة، والراحة فيها بتفرق."},
+ {w:11, size:"حبة التين", len:4.1, note:"الراس بتبقى أكبر من الجسم شوية، والكبد بيبدأ يشتغل ويفرز الصفرا."},
+ {w:12, size:"حبة الليمون", len:5.4, note:"آخر أسبوع في التلت الأول. الأعضاء الأساسية خلصت تكوين، والمرحلة الجاية نمو وزيادة وزن."},
+ {w:13, size:"حبة الخوخ", len:7.4, note:"بصمات الأصابع بتبدأ تتكوّن، والجسم بيطول أسرع من الراس، والشكل بقى أقرب لشكل البيبي."},
+ {w:14, size:"حبة ليمون كبيرة", len:8.7, note:"بيبدأ يحرك عينه، وشعره بيبدأ يكبر. عند ناس كتير الغثيان بيخف في الفترة دي."},
+ {w:15, size:"تفاحة", len:10.1, note:"بيبدأ يسمع الأصوات اللي حواليكِ، وبيبدأ يمص إيده. العضلات بقت أقوى."},
+ {w:16, size:"حبة أفوكادو", len:11.6, note:"ممكن تحسي بأول حركة خفيفة زي فقاعات أو رفرفة. مش كل الناس بتحسها في نفس الوقت، وده عادي."},
+ {w:17, size:"حبة كمثرى", len:13, note:"الدهون بتبدأ تتكوّن تحت الجلد، وده هيساعده ينظّم حرارته بعد الولادة."},
+ {w:18, size:"حبة فلفل ألوان", len:14.2, note:"بيبدأ يفتح عينه، وطبقة واقية حوالين أعصابه بتتكوّن."},
+ {w:19, size:"حبة مانجو", len:15.3, note:"بيبدأ يسمع ويستجيب للأصوات، وكمان بيحس باللمس على بطنك."},
+ {w:20, size:"حبة موز", len:25.6, note:"نص الطريق. الحركة بقت واضحة، وده وقت مناسب لسونار التفاصيل لو الدكتور طلبه."},
+ {w:21, size:"حبة جزر", len:26.7, note:"بيبدأ يبلع السائل الأمنيوسي، وده بيساعد جهازه الهضمي يشتغل."},
+ {w:22, size:"حبة باباي", len:27.8, note:"الحواجب والرموش ظهرت، وشكله بقى أقرب لشكل البيبي اللي هتشوفيه."},
+ {w:23, size:"حبة مانجو كبيرة", len:28.9, note:"حاسة السمع بقت أقوى، وممكن يهدى أو يتحرك على حسب الصوت اللي حواليكِ."},
+ {w:24, size:"كوز ذرة", len:30, note:"الرئة بتبدأ تستعد للتنفس، والراس لسه كبيرة شوية بالنسبة للجسم."},
+ {w:25, size:"حبة باذنجان", len:34.6, note:"بيبدأ يفتح ويقفل عينه، والشعر بيطول. كمان بيبدأ يميز صوتك."},
+ {w:26, size:"عود بصل أخضر", len:35.6, note:"بيتمرن على التنفس بسائل مش هوا، وده تمرين للرئة. وبيبدأ يفتح عينه بانتظام."},
+ {w:27, size:"راس قرنبيط", len:36.6, note:"آخر أسبوع في التلت التاني. المخ بيشتغل أكتر، والحركة بقت منتظمة أكتر."},
+ {w:28, size:"حبة باذنجان كبيرة", len:37.6, note:"بيبدأ يحلم، لأن دورة نومه بقت أطول وفيها مرحلة الأحلام."},
+ {w:29, size:"حبة كوسة كبيرة", len:38.6, note:"العضلات والرئة بيكملوا نمو، والبيبي بياخد كالسيوم من جسمك عشان عظامه."},
+ {w:30, size:"راس كرنب", len:39.9, note:"الدماغ بتكبر بسرعة، وبيبدأ يميز الأصوات اللي بيسمعها كتير."},
+ {w:31, size:"حبة أناناس", len:41.1, note:"بيبدأ يخزّن دهون وحديد، وكل حواسه بقت شغالة تقريبًا."},
+ {w:32, size:"حبة جوز هند", len:42.4, note:"الأظافر كملت، والجلد بقى أنعم. وممكن يبدأ ياخد وضع الولادة من بدري."},
+ {w:33, size:"حبة أناناس كبيرة", len:43.7, note:"عظام الراس لسه طرية ومش ملتحمة، وده بيساعدها تعدي وقت الولادة."},
+ {w:34, size:"حبة شمام", len:45, note:"الرئة بقت شبه مكتملة، والبيبي بياخد منك أجسام مناعية بتساعده بعد الولادة."},
+ {w:35, size:"حبة عسلية", len:46.2, note:"بيزيد وزنه بسرعة، والمساحة حواليه بقت أضيق، فممكن تحسي حركته بشكل مختلف."},
+ {w:36, size:"راس خس", len:47.4, note:"غالبًا بياخد وضع الراس لتحت. لو لسه مقلوب، الدكتور هو اللي هيقول إيه الخطوة الجاية."},
+ {w:37, size:"حبة بطيخ صغيرة", len:48.6, note:"بقى على وش ولادة. حركته ممكن تقل مساحة بس لسه لازم تحسيها بانتظام."},
+ {w:38, size:"عود كراث", len:49.8, note:"كل الأعضاء جاهزة تقريبًا، والبيبي بس بياخد وقت زيادة في الوزن."},
+ {w:39, size:"حبة بطيخ", len:50.7, note:"أي يوم بقى. الرئة جاهزة، والمخ بيكمل نموه لآخر لحظة."},
+ {w:40, size:"حبة بطيخ كبيرة", len:51.2, note:"الأسبوع المتوقع للولادة، بس البيبي هو اللي بيحدد معاده في الآخر."}
+];
+
+/* ============ نصائح يومية ============ */
+var TIPS = [
+ "اشربي كوباية مية أول ما تصحي، وخلّي زجاجة مية جنبك على طول.",
+ "الحمل مش وقت رجيم. لو جعانة، كلي وجبات صغيرة كل ساعتين تلاتة بدل وجبة تقيلة.",
+ "لو الغثيان تعبانك، جربي حاجة جافة زي بسكوت سادة قبل ما تقومي من السرير.",
+ "حمض الفوليك مهم من أول الحمل، بس متاخديش أي مكمّل من غير موافقة الدكتور.",
+ "الحديد بيتشرب أحسن مع حاجة فيها فيتامين سي زي الليمون، وبعيد عن الشاي والقهوة.",
+ "نامي على جنبك الشمال لو تقدرتي، وحطي مخدة بين رجليك.",
+ "المشي الخفيف نص ساعة في اليوم بيريّح الجسم والهضم، طالما الدكتور مش مانع.",
+ "حزام الأمان تحت البطن مش فوقها، والجزء العلوي على عظمة الصدر مش على الرقبة.",
+ "القهوة والبيبسي والنسكافيه كلهم كافيين. الأفضل متزيديش عن فنجان صغير في اليوم.",
+ "حافظي على مواعيد السونار والتحاليل، واكتبي أسئلتك في ورقة قبل الزيارة.",
+ "لو عندك تورم مفاجئ في الوش أو الإيدين، أو صداع شديد، كلمي الدكتور فورًا.",
+ "لو حسّيتي إن حركة البيبي أقل من المعتاد، متستنيش، كلمي الدكتور.",
+ "الأسنان مش بتستنى: فرشي مرتين في اليوم، وزيارة دكتور الأسنان آمنة في الحمل.",
+ "القدمين ممكن تكبر نص مقاس، فمتشتريش جزمة ضيقة من بدري.",
+ "الدش دافي كويس، بس بلاش مية سخنة جدًا أو حمام سخن.",
+ "الملح الزيادة بيعمل انتفاخ، فقللي المخللات والأكل الجاهز.",
+ "شد الجلد مش خطر، والكريم المرطب بيريّح الإحساس. مفيش كريم بيمنع الخطوط بشكل مؤكد.",
+ "خدي خمس دقايق تنفس عميق كل يوم، التوتر بيأثر على نومك وأكلك.",
+ "سجّلي وزنك مرة في الأسبوع، في نفس الوقت وبنفس الميزان، عشان الأرقام تبقى مفهومة.",
+ "أكلي بروتين كل يوم: بيض، جبن، عدس، فول، فراخ أو سمك.",
+ "الأسماك مفيدة، بس اسألي الدكتور عن الأنواع اللي فيها زئبق عالي زي التونة والماكريل الكبير.",
+ "اشربي ٨ كوبايات مية موزعين على اليوم، مش مرة واحدة.",
+ "لو بترجعي كتير، اسألي الدكتور عن محلول معالجة الجفاف.",
+ "حاجات صغيرة بتفرق: مخدة حمل، كرسي مريح، أو لبس واسع.",
+ "القراءة والتنفس الهادئ قبل النوم بيساعدوا على نوم أعمق.",
+ "خلي حد يساعدك في شغل البيت التقيل، ومتشيليش أوزان.",
+ "اللبس القطن الواسع أنسب، والكعب العالي بلاش في الشهور الأخيرة.",
+ "لو الدكتور قالك عندك سكري حمل، النظام الغذائي والمتابعة أهم من أي حاجة تانية.",
+ "حضّري شنطة الولادة من الأسبوع ٣٤، عشان متبقى مستعجلة في الآخر.",
+ "اعرفي طريق المستشفى ووقت الوصول في الزحمة، وخلّي رقم الدكتور في مكان ثابت.",
+ "اكتبي ملاحظاتك عن حركة البيبي، والوقت اللي بيزيد فيه نشاطه.",
+ "الغثيان بيرجع عند بعض الناس في التلت الأخير. عادي، بس بلّغي الدكتور.",
+ "الاستلقاء على ضهرك مدة طويلة مش مريح في الشهور الأخيرة، غيّري وضعك.",
+ "خدي صور لكل مرحلة، هتفرحك بعدين.",
+ "لو حسّيتي بانقباضات منتظمة وقوية قبل ميعادك، روحي المستشفى فورًا.",
+ "نزول مية أو دم في أي وقت معناه مستشفى على طول، من غير انتظار.",
+ "الشريك والأهل محتاجين يفهموا إن الراحة مش رفاهية.",
+ "بعد الولادة هتحتاجي مساعدة، فحددي من دلوقتي مين هيساعدك.",
+ "قللي الشاشات قبل النوم بنص ساعة، هتلاقي النوم بقى أهدى."
+];
+
+var SYMPTOMS = ["غثيان","قيء","دوخة","صداع","إرهاق","حرقان في المعدة","إمساك","انتفاخ","ألم في الظهر","تقلصات خفيفة","نوم متقطع","شهية مفتوحة","تورم في القدمين","ضيق نفس","تقلبات مزاج"];
+
+/* ============ حالة ============ */
+var KEY = "maaki.v1";
+var state = {due:null, sym:[], w:[], notes:[]};
+try{ var raw = localStorage.getItem(KEY); if(raw){ var p = JSON.parse(raw); if(p && typeof p === "object"){ state = {due:p.due||null, sym:p.sym||[], w:p.w||[], notes:p.notes||[]}; } } }catch(e){}
+
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function iso(d){ d = d || new Date(); var t = new Date(d.getTime() - d.getTimezoneOffset()*60000); return t.toISOString().slice(0,10); }
+function parseISO(s){ var a = String(s).split("-"); return new Date(+a[0], +a[1]-1, +a[2]); }
+function diffDays(a,b){ return Math.round((parseISO(b) - parseISO(a))/86400000); }
+function addDays(s,n){ var d = parseISO(s); d.setDate(d.getDate()+n); return iso(d); }
+
+var AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var AR_DAYS_SHORT = ["ح","ن","ث","ر","خ","ج","س"];
+var AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+function fmtDate(s){
+  var d = parseISO(s);
+  return AR_DAYS[d.getDay()] + "، " + d.getDate() + " " + AR_MONTHS[d.getMonth()];
+}
+function fmtShort(s){
+  var d = parseISO(s);
+  return d.getDate() + " " + AR_MONTHS[d.getMonth()];
+}
+function tipOfDay(){
+  var d = new Date();
+  var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000);
+  return TIPS[((n % TIPS.length) + TIPS.length) % TIPS.length];
+}
+
+function preg(){
+  if(!state.due) return null;
+  var total = 280 - diffDays(iso(), state.due);
+  var week = Math.floor(total/7) + 1;
+  if(week < 1) week = 1;
+  if(week > 40) week = 40;
+  var daysLeft = diffDays(iso(), state.due);
+  return {total:total, week:week, daysLeft:daysLeft, progress:Math.max(0, Math.min(1, total/280)), started: total >= 0};
+}
+function trimester(week){ if(week <= 12) return "التلت الأول"; if(week <= 27) return "التلت التاني"; return "التلت التالت"; }
+function weekData(w){ for(var i=0;i<WEEKS.length;i++){ if(WEEKS[i].w === w) return WEEKS[i]; } return WEEKS[WEEKS.length-1]; }
+
+/* ============ أيقونات ============ */
+var I = {
+  gear:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+  plus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  scale:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 9.5c1.2 1.4 2.4 2.1 3.5 2.1s2.3-.7 3.5-2.1"/><path d="M12 11.6V15"/></svg>',
+  pen:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14.5 6.5l3 3"/></svg>',
+  cal:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/><circle cx="12" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
+  list:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 7h11M8 12h11M8 17h7"/><circle cx="4.6" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  grid:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+  info:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></svg>',
+  back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+};
+
+/* ============ الرسم ============ */
+var app = document.getElementById("app");
+var nav = document.getElementById("nav");
+var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); };
+
+function go(hash){ if(location.hash === hash) render(); else location.hash = hash; }
+
+function navHTML(active){
+  var items = [
+    {k:"today", label:"اليوم", icon:I.cal, hash:"#/today"},
+    {k:"log", label:"السجل", icon:I.list, hash:"#/log"},
+    {k:"weeks", label:"الأسابيع", icon:I.grid, hash:"#/weeks"},
+    {k:"settings", label:"إعدادات", icon:I.gear, hash:"#/settings"}
+  ];
+  return '<div class="nav-in">' + items.map(function(it){
+    return '<button data-go="' + it.hash + '" class="' + (active===it.k?"on":"") + '" aria-label="' + it.label + '">' + it.icon + '<span>' + it.label + '</span></button>';
+  }).join("") + '</div>';
+}
+
+function stripHTML(){
+  var today = new Date();
+  var start = new Date(today); start.setDate(start.getDate() - ((start.getDay()+1)%7)); /* السبت بداية الأسبوع */
+  var out = "";
+  for(var i=0;i<7;i++){
+    var d = new Date(start); d.setDate(start.getDate()+i);
+    var isToday = iso(d) === iso(today);
+    out += '<div class="day ' + (isToday?"today":"") + '"><span>' + AR_DAYS_SHORT[d.getDay()] + '</span><b class="num">' + d.getDate() + '</b></div>';
+  }
+  return '<div class="strip">' + out + '</div>';
+}
+
+function viewToday(){
+  var p = preg();
+  var wd = weekData(p.week);
+  var C = 2*Math.PI*88;
+  var off = C * (1 - p.progress);
+  var left = p.daysLeft >= 0 ? (p.daysLeft === 0 ? "الميعاد المتوقع النهارده" : "فاضل <span class='num'>" + p.daysLeft + "</span> يوم على الميعاد المتوقع") : "الميعاد المتوقع عدّى، اطمني مع الدكتور";
+  var lenLine = wd.len ? "طوله تقريبًا <span class='num'>" + wd.len + "</span> سم" : "لسه صغير قوي على القياس";
+
+  return '<div class="top"><div class="date">' + fmtDate(iso()) + '</div><button class="iconbtn" data-go="#/settings" aria-label="الإعدادات">' + I.gear + '</button></div>'
+   + stripHTML()
+   + '<section class="hero">'
+   +   '<div class="tri">' + trimester(p.week) + '</div>'
+   +   '<div class="ring-wrap"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" cx="100" cy="100" r="88" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>'
+   +     '<div class="ring-center"><span class="wk num">' + p.week + '</span><span class="wkl">أسبوع</span></div></div>'
+   +   '<div class="size">بحجم ' + esc(wd.size) + '</div>'
+   +   '<p class="len">' + lenLine + '</p>'
+   +   '<p class="note">' + esc(wd.note) + '</p>'
+   +   '<p class="left">' + left + '</p>'
+   + '</section>'
+   + '<div class="actions">'
+   +   '<button class="act" data-go="#/log"><span class="circle">' + I.plus + '</span><span>الأعراض</span></button>'
+   +   '<button class="act" data-go="#/log?w=1"><span class="circle">' + I.scale + '</span><span>الوزن</span></button>'
+   +   '<button class="act" data-go="#/notes"><span class="circle">' + I.pen + '</span><span>ملاحظات</span></button>'
+   +   '<button class="act" data-go="#/weeks"><span class="circle">' + I.cal + '</span><span>الأسابيع</span></button>'
+   + '</div>'
+   + '<section class="card"><h2><span class="dot"></span>نصيحة النهارده</h2><p class="tip-text">' + esc(tipOfDay()) + '</p></section>'
+   + '<section class="card"><p class="legal"><b>مهم:</b> التطبيق ده للتوثيق والمتابعة بس، ومش بديل عن زيارة الدكتور. مفيش هنا تشخيص ولا علاج، وأي قرار طبي يخصك ياخده طبيبك.</p></section>';
+}
+
+function viewLog(focusWeight){
+  var symToday = state.sym.filter(function(s){ return s.date === iso(); });
+  var chosen = {};
+  symToday.forEach(function(s){ chosen[s.type] = true; });
+
+  var chips = SYMPTOMS.map(function(s){
+    return '<button class="chip" data-sym="' + esc(s) + '" aria-pressed="' + (chosen[s]?"true":"false") + '">' + esc(s) + '</button>';
+  }).join("");
+
+  var weights = state.w.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+  var chart = "";
+  if(weights.length >= 2){
+    var vals = weights.map(function(x){ return x.kg; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var span = (max-min) || 1;
+    var pts = weights.map(function(x,i){
+      var px = 8 + i*(284/(weights.length-1));
+      var py = 92 - ((x.kg-min)/span)*74;
+      return px.toFixed(1) + "," + py.toFixed(1);
+    }).join(" ");
+    chart = '<svg class="chart" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true">'
+      + '<polyline points="' + pts + '" fill="none" stroke="#DE6A4E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '</svg><p class="small">من <span class="num">' + weights[0].kg + '</span> إلى <span class="num">' + weights[weights.length-1].kg + '</span> كجم</p>';
+  }
+
+  var entries = state.sym.slice().sort(function(a,b){ return a.ts < b.ts ? 1 : -1; }).slice(0,20).map(function(s){
+    return '<div class="item"><div class="body"><div class="t">' + esc(s.type) + '</div><div class="d">' + fmtShort(s.date) + (s.note ? " · " + esc(s.note) : "") + '</div></div><button class="del" data-delsym="' + s.id + '">حذف</button></div>';
+  }).join("");
+  if(!entries) entries = '<p class="empty">لسه مفيش أعراض مسجلة</p>';
+
+  var wList = weights.slice().reverse().slice(0,10).map(function(x){
+    return '<div class="item"><div class="body"><div class="t"><span class="num">' + x.kg + '</span> كجم</div><div class="d">' + fmtShort(x.date) + '</div></div><button class="del" data-delw="' + x.id + '">حذف</button></div>';
+  }).join("");
+  if(!wList) wList = '<p class="empty">لسه مفيش وزن مسجل</p>';
+
+  return '<div class="top"><div class="date">السجل</div></div>'
+   + '<section class="card"><h2><span class="dot"></span>أعراض النهارده</h2>'
+   +   '<p class="small" style="margin:0 0 12px">اختاري اللي بتحسيه، ولو حبيتي اكتبي ملاحظة صغيرة.</p>'
+   +   '<div class="chips" id="chips">' + chips + '</div>'
+   +   '<div style="margin-top:12px"><input type="text" id="symNote" placeholder="ملاحظة (اختياري)" maxlength="80"></div>'
+   +   '<div style="margin-top:12px"><button class="btn" id="saveSym">حفظ أعراض النهارده</button></div>'
+   +   '<p class="small" style="margin:10px 0 0">لو الأعراض شديدة أو جت فجأة، كلمي الدكتور.</p>'
+   + '</section>'
+   + '<section class="card" id="weightCard"><h2><span class="dot"></span>الوزن</h2>'
+   +   '<label for="kg">وزنك بالكيلوجرام</label>'
+   +   '<div class="row"><input type="number" id="kg" inputmode="decimal" step="0.1" min="30" max="200" placeholder="68.5"><button class="btn" id="saveW" style="flex:0 0 40%;width:auto">حفظ</button></div>'
+   +   chart
+   + '</section>'
+   + '<section class="card"><h2><span class="dot"></span>آخر الأعراض</h2>' + entries + '</section>'
+   + '<section class="card"><h2><span class="dot"></span>آخر أوزان</h2>' + wList + '</section>';
+}
+
+function viewNotes(){
+  var items = state.notes.slice().sort(function(a,b){ return a.ts < b.ts ? 1 : -1; }).map(function(n){
+    return '<div class="item"><div class="body"><div class="t" style="white-space:pre-wrap">' + esc(n.text) + '</div><div class="d">' + fmtShort(n.date) + '</div></div><button class="del" data-delnote="' + n.id + '">حذف</button></div>';
+  }).join("");
+  if(!items) items = '<p class="empty">لسه مفيش ملاحظات</p>';
+
+  return '<div class="top"><div class="date">ملاحظاتي</div></div>'
+   + '<section class="card"><h2><span class="dot"></span>ملاحظة جديدة</h2>'
+   +   '<textarea id="noteText" placeholder="اكتبي اللي في بالك: إحساس، سؤال للدكتور، حاجة عايزة تفتكريها..." maxlength="2000"></textarea>'
+   +   '<div style="margin-top:12px"><button class="btn" id="saveNote">حفظ الملاحظة</button></div>'
+   + '</section>'
+   + '<section class="card"><h2><span class="dot"></span>كل الملاحظات</h2>' + items + '</section>';
+}
+
+function viewWeeks(){
+  var p = preg();
+  var rows = WEEKS.map(function(x){
+    var now = p && x.w === p.week;
+    return '<button class="wrow ' + (now?"now":"") + '" data-go="#/week/' + x.w + '">'
+      + '<span class="n num">' + x.w + '</span>'
+      + '<span class="s"><b>بحجم ' + esc(x.size) + '</b><small>' + trimester(x.w) + (x.len ? ' · طوله ' + x.len + ' سم' : '') + '</small></span>'
+      + '</button>';
+  }).join("");
+  return '<div class="top"><div class="date">الـ 40 أسبوع</div></div><section class="card" style="margin-top:0">' + rows + '</section>';
+}
+
+function viewWeek(n){
+  var x = weekData(n);
+  var p = preg();
+  var nav2 = "";
+  if(n > 1) nav2 += '<button class="btn ghost" data-go="#/week/' + (n-1) + '">الأسبوع ' + (n-1) + '</button>';
+  if(n < 40) nav2 += '<button class="btn ghost" data-go="#/week/' + (n+1) + '">الأسبوع ' + (n+1) + '</button>';
+  return '<button class="back" data-go="#/weeks">' + I.back + ' كل الأسابيع</button>'
+   + '<section class="hero">'
+   +   '<div class="tri">' + trimester(n) + (p && p.week === n ? " · أسبوعك الحالي" : "") + '</div>'
+   +   '<div class="ring-wrap"><svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="' + (553*(1-n/40)).toFixed(0) + '"/></svg>'
+   +     '<div class="ring-center"><span class="wk num">' + n + '</span><span class="wkl">أسبوع</span></div></div>'
+   +   '<div class="size">بحجم ' + esc(x.size) + '</div>'
+   +   '<p class="len">' + (x.len ? "طوله تقريبًا <span class='num'>" + x.len + "</span> سم" : "لسه صغير قوي على القياس") + '</p>'
+   +   '<p class="note">' + esc(x.note) + '</p>'
+   + '</section>'
+   + '<div class="row" style="margin-top:14px">' + nav2 + '</div>'
+   + '<section class="card"><h2><span class="dot"></span>حاجة صغيرة</h2><p class="small" style="margin:0">'
+   + (n < 40 ? 'فاضل <span class="num">' + (40-n) + '</span> أسبوع على الأسبوع 40، و' + (p ? 'إنتي في الأسبوع <span class="num">' + p.week + '</span> دلوقتي.' : 'ده الأسبوع اللي جاي.')
+              : 'ده آخر أسبوع في العدّاد، والولادة بتحصل في أي وقت حواليه.')
+   + '</p></section>';
+}
+
+function viewSetup(){
+  return '<div class="setup-hero"><div class="mark">' + I.cal + '</div><h1>معاكي</h1><p>رفيقتك يوم بيوم في الحمل: الأسبوع اللي إنتي فيه، حجم البيبي، سجل للأعراض والوزن، ملاحظاتك، ونصيحة كل يوم.</p></div>'
+   + '<section class="card"><h2><span class="dot"></span>نبدأ منين؟</h2>'
+   +   '<p class="small" style="margin:0 0 14px">اختاري الطريقة الأسهل ليكي، وتقدري تغيّريها في أي وقت من الإعدادات.</p>'
+   +   '<label for="dueDate">تاريخ الولادة المتوقع</label>'
+   +   '<input type="date" id="dueDate">'
+   +   '<div style="margin-top:12px"><button class="btn" id="saveDue">يلا نبدأ</button></div>'
+   +   '<div style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">'
+   +     '<label for="lmp">أو: أول يوم في آخر دورة</label>'
+   +     '<div class="row"><input type="date" id="lmp"><button class="btn ghost" id="saveLmp" style="flex:0 0 42%;width:auto">احسبي</button></div>'
+   +   '</div>'
+   +   '<p class="small" style="margin:14px 0 0">الحساب تقريبي، والدكتور هو اللي بيحدد الميعاد بدقة من السونار.</p>'
+   + '</section>'
+   + '<section class="card"><p class="legal"><b>مهم:</b> التطبيق للتوثيق والمتابعة بس، ومش بديل عن زيارة الدكتور، ومفيش فيه تشخيص ولا علاج.</p></section>';
+}
+
+function viewSettings(){
+  var p = preg();
+  return '<div class="top"><div class="date">الإعدادات</div></div>'
+   + '<section class="card"><h2><span class="dot"></span>بيانات الحمل</h2>'
+   +   (p ? '<p class="small" style="margin:0 0 12px">الولادة المتوقعة: <b>' + fmtDate(state.due) + '</b> · إنتي في الأسبوع <b class="num">' + p.week + '</b></p>' : '')
+   +   '<label for="dueDate2">تاريخ الولادة المتوقع</label>'
+   +   '<input type="date" id="dueDate2" value="' + (state.due || "") + '">'
+   +   '<div style="margin-top:12px"><button class="btn" id="saveDue2">حفظ التاريخ</button></div>'
+   + '</section>'
+   + '<section class="card"><h2><span class="dot"></span>تثبيت التطبيق</h2>'
+   +   '<p class="small" style="margin:0 0 10px">من متصفح الموبايل: قائمة النقط التلاتة ← «إضافة إلى الشاشة الرئيسية». هيفتح بعد كده زي أي تطبيق، وشغال من غير نت بعد أول فتحة.</p>'
+   +   '<button class="btn ghost" id="installBtn" style="display:none">ثبّتي التطبيق</button>'
+   + '</section>'
+   + '<section class="card"><h2><span class="dot"></span>مهم</h2>'
+   +   '<p class="legal">التطبيق ده للتوثيق والمتابعة بس، ومش بديل عن زيارة الدكتور. مفيش هنا تشخيص ولا علاج، وأي قرار طبي يخصك ياخده طبيبك. البيانات اللي بتسجليها محفوظة على تليفونك بس.</p>'
+   + '</section>'
+   + '<section class="card"><h2><span class="dot"></span>مسح البيانات</h2>'
+   +   '<p class="small" style="margin:0 0 12px">هيمسح الأعراض والوزن والملاحظات وتاريخ الحمل من على التليفون.</p>'
+   +   '<button class="btn danger" id="wipe">امسحي كل البيانات</button>'
+   + '</section>';
+}
+
+var deferredPrompt = null;
+
+function render(){
+  var hash = location.hash || "";
+  var p = preg();
+
+  if(!p && hash.indexOf("#/setup") !== 0){
+    app.innerHTML = viewSetup();
+    nav.innerHTML = "";
+    bindSetup();
+    return;
+  }
+
+  var html = "", active = "today";
+  if(hash.indexOf("#/log") === 0){ html = viewLog(); active = "log"; }
+  else if(hash.indexOf("#/notes") === 0){ html = viewNotes(); active = "notes"; }
+  else if(hash.indexOf("#/weeks") === 0){ html = viewWeeks(); active = "weeks"; }
+  else if(hash.indexOf("#/week/") === 0){ html = viewWeek(parseInt(hash.split("/")[2],10) || 1); active = "weeks"; }
+  else if(hash.indexOf("#/settings") === 0){ html = viewSettings(); active = "settings"; }
+  else if(hash.indexOf("#/setup") === 0){ html = viewSetup(); active = ""; }
+  else { html = viewToday(); active = "today"; }
+
+  app.innerHTML = html;
+  nav.innerHTML = active ? navHTML(active) : "";
+
+  app.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ go(b.getAttribute("data-go")); });
+  });
+  nav.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ go(b.getAttribute("data-go")); });
+  });
+
+  if(hash.indexOf("#/setup") === 0) bindSetup();
+  if(hash.indexOf("#/log") === 0) bindLog();
+  if(hash.indexOf("#/notes") === 0) bindNotes();
+  if(hash.indexOf("#/settings") === 0) bindSettings();
+
+  window.scrollTo(0,0);
+}
+
+function bindSetup(){
+  var due = document.getElementById("dueDate");
+  var lmp = document.getElementById("lmp");
+  var b1 = document.getElementById("saveDue");
+  var b2 = document.getElementById("saveLmp");
+  if(b1) b1.addEventListener("click", function(){
+    if(!due.value) return;
+    state.due = due.value; persist(); go("#/today");
+  });
+  if(b2) b2.addEventListener("click", function(){
+    if(!lmp.value) return;
+    state.due = addDays(lmp.value, 280); persist(); go("#/today");
+  });
+}
+
+function bindLog(){
+  var chips = document.getElementById("chips");
+  if(chips) chips.addEventListener("click", function(e){
+    var b = e.target.closest("[data-sym]");
+    if(!b) return;
+    var on = b.getAttribute("aria-pressed") === "true";
+    b.setAttribute("aria-pressed", on ? "false" : "true");
+  });
+
+  var saveSym = document.getElementById("saveSym");
+  if(saveSym) saveSym.addEventListener("click", function(){
+    var today = iso();
+    state.sym = state.sym.filter(function(s){ return s.date !== today; });
+    var noteEl = document.getElementById("symNote");
+    var note = noteEl ? noteEl.value.trim() : "";
+    app.querySelectorAll("[data-sym]").forEach(function(b){
+      if(b.getAttribute("aria-pressed") === "true"){
+        state.sym.push({id:"s"+Date.now()+Math.random().toString(36).slice(2,6), type:b.getAttribute("data-sym"), date:today, ts:new Date().toISOString(), note:note});
+      }
+    });
+    persist();
+    saveSym.textContent = "اتحفظ ✓";
+    setTimeout(function(){ render(); }, 550);
+  });
+
+  var saveW = document.getElementById("saveW");
+  if(saveW) saveW.addEventListener("click", function(){
+    var el = document.getElementById("kg");
+    var v = parseFloat(el.value);
+    if(!v || v < 25 || v > 250){ el.focus(); el.style.borderColor = "#E08A72"; return; }
+    var today = iso();
+    state.w = state.w.filter(function(x){ return x.date !== today; });
+    state.w.push({id:"w"+Date.now(), date:today, kg:Math.round(v*10)/10});
+    persist(); render();
+  });
+
+  app.querySelectorAll("[data-delsym]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-delsym");
+      state.sym = state.sym.filter(function(s){ return s.id !== id; });
+      persist(); render();
+    });
+  });
+  app.querySelectorAll("[data-delw]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-delw");
+      state.w = state.w.filter(function(x){ return x.id !== id; });
+      persist(); render();
+    });
+  });
+}
+
+function bindNotes(){
+  var b = document.getElementById("saveNote");
+  if(!b) return;
+  b.addEventListener("click", function(){
+    var el = document.getElementById("noteText");
+    var t = el.value.trim();
+    if(!t) { el.focus(); return; }
+    state.notes.push({id:"n"+Date.now(), date:iso(), ts:new Date().toISOString(), text:t});
+    persist(); render();
+  });
+  app.querySelectorAll("[data-delnote]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-delnote");
+      state.notes = state.notes.filter(function(n){ return n.id !== id; });
+      persist(); render();
+    });
+  });
+}
+
+function bindSettings(){
+  var d = document.getElementById("dueDate2");
+  var b = document.getElementById("saveDue2");
+  if(b) b.addEventListener("click", function(){
+    if(!d.value) return;
+    state.due = d.value; persist(); render();
+  });
+  var wipe = document.getElementById("wipe");
+  if(wipe) wipe.addEventListener("click", function(){
+    if(wipe.getAttribute("data-armed") === "1"){
+      state = {due:null, sym:[], w:[], notes:[]};
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      persist(); go("#/setup");
+    } else {
+      wipe.setAttribute("data-armed","1");
+      wipe.textContent = "متأكدة؟ دوسي تاني للمسح";
+    }
+  });
+  var ib = document.getElementById("installBtn");
+  if(ib && deferredPrompt){
+    ib.style.display = "inline-flex";
+    ib.addEventListener("click", function(){
+      deferredPrompt.prompt();
+      deferredPrompt = null;
+      ib.style.display = "none";
+    });
+  }
+}
+
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredPrompt = e; });
+window.addEventListener("hashchange", render);
+
+/* ============ تشغيل ============ */
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
