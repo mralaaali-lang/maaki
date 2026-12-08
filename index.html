@@ -47,7 +47,7 @@ svg{display:block}
 
 /* week strip */
 .strip{display:flex;gap:6px;justify-content:space-between;margin:0 0 14px}
-.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 8px;border-radius:16px;border:1px solid transparent;color:var(--muted);font-size:11.5px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 8px;border-radius:16px;border:1px solid transparent;color:var(--muted);font-size:11.5px;background:none;font-family:inherit;cursor:pointer}
 .day b{font-size:14px;font-weight:700;color:var(--deep)}
 .day.today{background:rgba(255,255,255,.95);border-color:var(--line);box-shadow:0 6px 16px rgba(190,120,90,.10);color:var(--coral)}
 .day.today b{color:var(--coral)}
@@ -180,6 +180,30 @@ textarea{min-height:88px;resize:vertical;line-height:1.8}
     bottom:22px;border:1px solid rgba(59,42,36,.08);border-radius:26px;
     box-shadow:0 16px 40px rgba(150,90,70,.16)}
 }
+/* today: floating render + day pager */
+.pager{position:relative;overflow:hidden;touch-action:pan-y}
+.page{will-change:transform}
+@keyframes inNext{from{transform:translate3d(-26px,0,0);opacity:.35}to{transform:none;opacity:1}}
+@keyframes inPrev{from{transform:translate3d(26px,0,0);opacity:.35}to{transform:none;opacity:1}}
+.page.in-next{animation:inNext .26s ease-out}
+.page.in-prev{animation:inPrev .26s ease-out}
+.float-hero{display:grid;place-items:center;margin:8px -6px 0}
+.float-hero .fimg{width:100%;max-width:430px;height:auto;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  -webkit-mask-image:radial-gradient(closest-side at 50% 50%, #000 56%, rgba(0,0,0,0) 98%);
+  mask-image:radial-gradient(closest-side at 50% 50%, #000 56%, rgba(0,0,0,0) 98%);
+  animation:floatY 7.5s ease-in-out infinite;will-change:transform}
+@keyframes floatY{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-9px,0) scale(1.014)}100%{transform:translate3d(0,0,0) scale(1)}}
+@media (prefers-reduced-motion: reduce){.float-hero .fimg{animation:none}}
+.fpanel{width:100%;max-width:430px;aspect-ratio:5/4;border-radius:26px;background:linear-gradient(160deg,#FFF3E8,#F6C6B0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px}
+.fp-big{font-size:24px;font-weight:800;color:#8E4A34}
+.fp-sm{font-size:13px;color:#9A5B45}
+.hero-meta{text-align:center;padding:2px 6px 0}
+.wkline{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:800;color:#8E4A34;margin:2px 0 3px}
+.wkline .sep{color:#C9A395}
+.hero-meta .caption-note{margin:0 0 4px}
+.hero-meta .fruitline{margin:0 0 8px}
+.hero-meta .note{text-align:center;margin:8px 0 0}
+.hero-meta .scale{margin-top:14px}
 </style>
 </head>
 <body>
@@ -494,18 +518,22 @@ function fmtDur(ms){
   var m = Math.floor(s/60), r = s%60;
   return m + ":" + (r<10?"0":"") + r;
 }
-function tipOfDay(){
-  var d = new Date();
+var dayOffset = 0;
+function tipOn(dstr){
+  var d = parseISO(dstr || iso());
   var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000);
   return TIPS[((n % TIPS.length) + TIPS.length) % TIPS.length];
 }
-function preg(){
+function tipOfDay(){ return tipOn(iso()); }
+function pregOn(dstr){
   if(!state.due) return null;
-  var total = 280 - diffDays(iso(), state.due);
+  dstr = dstr || iso();
+  var total = 280 - diffDays(dstr, state.due);
   var week = Math.floor(total/7) + 1;
   if(week < 1) week = 1; if(week > 40) week = 40;
-  return {total:total, week:week, daysLeft:diffDays(iso(), state.due), progress:Math.max(0, Math.min(1, total/280))};
+  return {total:total, week:week, daysLeft:diffDays(dstr, state.due), progress:Math.max(0, Math.min(1, total/280))};
 }
+function preg(){ return pregOn(iso()); }
 function trimester(week){ if(week <= 12) return "التلت الأول"; if(week <= 27) return "التلت التاني"; return "التلت التالت"; }
 function weekData(w){ for(var i=0;i<WEEKS.length;i++){ if(WEEKS[i].w === w) return WEEKS[i]; } return WEEKS[WEEKS.length-1]; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
@@ -547,16 +575,42 @@ function bar(title, back){
     + '<button class="iconbtn" data-go="#/settings" aria-label="الإعدادات">' + I.gear + '</button></div>';
 }
 
-function stripHTML(){
-  var today = new Date();
-  var start = new Date(today); start.setDate(start.getDate() - ((start.getDay()+1)%7));
+function stripHTML(sel){
+  sel = sel || iso();
+  var base = parseISO(sel);
+  var start = new Date(base); start.setDate(start.getDate() - ((start.getDay()+1)%7));
   var out = "";
   for(var i=0;i<7;i++){
     var d = new Date(start); d.setDate(start.getDate()+i);
-    var isToday = iso(d) === iso(today);
-    out += '<div class="day ' + (isToday?"today":"") + '"><span>' + AR_DAYS_SHORT[d.getDay()] + '</span><b class="num">' + d.getDate() + '</b></div>';
+    var dstr = iso(d);
+    var on = dstr === sel;
+    var delta = diffDays(iso(), dstr);
+    out += '<button class="day ' + (on?"today":"") + '" data-day="' + delta + '"><span>' + AR_DAYS_SHORT[d.getDay()] + '</span><b class="num">' + d.getDate() + '</b></button>';
   }
   return '<div class="strip">' + out + '</div>';
+}
+
+function floatHero(wd){
+  var fsrc = FMAP[wd.w];
+  if(fsrc){
+    return '<div class="float-hero"><img class="fimg" draggable="false" src="' + fsrc + '" alt="شكل الجنين في الأسبوع ' + wd.w + '"></div>';
+  }
+  var lenLine = wd.len ? "طوله تقريبًا " + wd.len + " سم" : "لسه صغير قوي على القياس";
+  return '<div class="float-hero"><div class="fpanel"><div class="fp-big">بحجم ' + esc(wd.size) + '</div>'
+    + '<div class="fp-sm num">' + lenLine + '</div></div></div>';
+}
+
+function heroMeta(wd){
+  var fsrc = FMAP[wd.w];
+  var pct = Math.round(Math.max(0.02, Math.min(1, (wd.len||1)/52))*100);
+  return '<div class="hero-meta">'
+   + '<div class="wkline"><span class="wk">الأسبوع ' + wd.w + '</span><span class="sep">·</span><span>' + trimester(wd.w) + '</span></div>'
+   + (fsrc ? '<div class="caption-note">شكل تقريبي لنمو الجنين</div>' : '')
+   + '<div class="fruitline">بحجم ' + esc(wd.size) + (wd.len ? ' · طوله تقريبًا ' + wd.len + ' سم' : '') + '</div>'
+   + '<p class="note">' + esc(wd.note) + '</p>'
+   + '<div class="scale"><div class="scale-bar"><i style="width:' + pct + '%"></i></div>'
+   + '<div class="scale-lbl"><span>بداية الحمل</span><span class="num">' + (wd.len ? wd.len + ' سم' : '—') + '</span><span class="num">52 سم</span></div></div>'
+   + '</div>';
 }
 
 function heroCard(p, wd){
@@ -597,14 +651,18 @@ function nextAppt(){
 }
 
 function viewToday(){
-  var p = preg(), wd = weekData(p.week), na = nextAppt();
+  var sel = addDays(iso(), dayOffset);
+  var p = pregOn(sel), wd = weekData(p.week), na = nextAppt();
+  var isToday = dayOffset === 0;
   var left = p.daysLeft >= 0 ? (p.daysLeft === 0 ? "الميعاد المتوقع النهارده" : "فاضل <span class='num'>" + p.daysLeft + "</span> يوم على الميعاد المتوقع") : "الميعاد المتوقع عدّى، اطمني مع الدكتور";
   var lastKick = state.kicks.length ? state.kicks[state.kicks.length-1] : null;
   var lastContr = state.contr.length ? state.contr[state.contr.length-1] : null;
 
-  return '<div class="top"><div class="date">' + fmtDate(iso()) + '</div><button class="iconbtn" data-go="#/settings" aria-label="الإعدادات">' + I.gear + '</button></div>'
-   + stripHTML()
-   + heroCard(p, wd)
+  return '<div class="top"><div class="date">' + (isToday ? "النهارده · " : "") + fmtDate(sel) + '</div><button class="iconbtn" data-go="#/settings" aria-label="الإعدادات">' + I.gear + '</button></div>'
+   + stripHTML(sel)
+   + '<div class="pager" id="pager"><div class="page" id="page">'
+   + floatHero(wd)
+   + heroMeta(wd)
    + '<div class="actions">'
    +   '<button class="act" data-go="#/log"><span class="circle">' + I.plus + '</span><span>الأعراض</span></button>'
    +   '<button class="act" data-go="#/log?w=1"><span class="circle">' + I.scale + '</span><span>الوزن</span></button>'
@@ -622,10 +680,11 @@ function viewToday(){
    +   '<button class="tool" data-go="#/tools?c=1"><b>عداد التقلصات</b><span>' + (lastContr ? "آخر تقلص " + fmtDur(lastContr.dur) : "لسه مفيش تسجيل") + '</span></button>'
    +   '<button class="tool" data-go="#/tools?k=1"><b>عداد الحركة</b><span>' + (lastKick ? "آخر جلسة " + lastKick.count + " حركة" : "لسه مفيش تسجيل") + '</span></button>'
    + '</div>'
-   + '<section class="card"><h2><span class="dot"></span>نصيحة النهارده</h2><p class="tip-text">' + esc(tipOfDay()) + '</p></section>'
+   + '<section class="card"><h2><span class="dot"></span>نصيحة اليوم</h2><p class="tip-text">' + esc(tipOn(sel)) + '</p></section>'
    + '<section class="card"><p class="small" style="margin:0 0 8px">' + left + '</p>'
    +   '<button class="btn ghost" data-go="#/partner">متابعة الشريك</button></section>'
-   + '<section class="card"><p class="legal"><b>مهم:</b> التطبيق ده للتوثيق والمتابعة بس، ومش بديل عن زيارة الدكتور. مفيش هنا تشخيص ولا علاج ولا جرعات، وأي قرار طبي يخصك ياخده طبيبك.</p></section>';
+   + '<section class="card"><p class="legal"><b>مهم:</b> التطبيق ده للتوثيق والمتابعة بس، ومش بديل عن زيارة الدكتور. مفيش هنا تشخيص ولا علاج ولا جرعات، وأي قرار طبي يخصك ياخده طبيبك.</p></section>'
+   + '</div></div>';
 }
 
 function viewLog(){
@@ -901,7 +960,8 @@ function viewSetup(){
 
 var deferredPrompt = null;
 
-function render(){
+function render(anim){
+  if(anim !== "next" && anim !== "prev") anim = null;
   var hash = location.hash || "";
   var p = preg();
   if(!p && hash.indexOf("#/setup") !== 0){
@@ -922,7 +982,11 @@ function render(){
   app.innerHTML = html;
   nav.innerHTML = active ? navHTML(active) : "";
   bindAll(hash);
-  window.scrollTo(0,0);
+  if(anim){
+    var pg = document.getElementById("page");
+    if(pg) pg.classList.add(anim === "next" ? "in-next" : "in-prev");
+  }
+  if(!anim) window.scrollTo(0,0);
 }
 
 function bindNav(){
@@ -943,8 +1007,68 @@ function startTimer(){
   el.textContent = fmtDur(Date.now() - t0);
 }
 
+function setDay(delta){
+  if(typeof delta !== "number" || isNaN(delta)) return;
+  var prev = dayOffset;
+  dayOffset = delta;
+  render(dayOffset > prev ? "next" : (dayOffset < prev ? "prev" : null));
+}
+
+function bindStrip(){
+  app.querySelectorAll("[data-day]").forEach(function(b){
+    b.addEventListener("click", function(){ setDay(parseInt(b.getAttribute("data-day"),10) || 0); });
+  });
+}
+
+function bindSwipe(){
+  var pg = document.getElementById("pager");
+  if(!pg) return;
+  var sx = 0, sy = 0, active = false, decided = false, horiz = false, dragged = false;
+  pg.addEventListener("pointerdown", function(e){
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    sx = e.clientX; sy = e.clientY; active = true; decided = false; horiz = false; dragged = false;
+  });
+  pg.addEventListener("pointermove", function(e){
+    if(!active) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if(!decided){
+      if(Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+      decided = true;
+      horiz = Math.abs(dx) > Math.abs(dy) * 1.25;
+    }
+    if(!horiz) return;
+    dragged = true;
+    var page = document.getElementById("page");
+    if(page){
+      var t = Math.max(-80, Math.min(80, dx));
+      page.style.transform = "translate3d(" + (t * 0.5) + "px,0,0)";
+      page.style.opacity = String(1 - Math.min(0.25, Math.abs(t)/320));
+    }
+  });
+  function release(e){
+    if(!active) return;
+    active = false;
+    var page = document.getElementById("page");
+    if(page){ page.style.transform = ""; page.style.opacity = ""; }
+    if(!horiz || !dragged) return;
+    var dx = (e && typeof e.clientX === "number") ? e.clientX - sx : 0;
+    if(Math.abs(dx) < 52) return;
+    setDay(dayOffset + (dx > 0 ? 1 : -1));
+  }
+  pg.addEventListener("pointerup", release);
+  pg.addEventListener("pointercancel", function(){
+    active = false;
+    var page = document.getElementById("page");
+    if(page){ page.style.transform = ""; page.style.opacity = ""; }
+  });
+  pg.addEventListener("click", function(e){
+    if(dragged){ e.preventDefault(); e.stopPropagation(); dragged = false; }
+  }, true);
+}
+
 function bindAll(hash){
   bindNav();
+  if(hash === "" || hash.indexOf("#/today") === 0){ bindSwipe(); bindStrip(); }
   if(hash.indexOf("#/setup") === 0) bindSetup();
   if(hash.indexOf("#/log") === 0) bindLog();
   if(hash.indexOf("#/notes") === 0) bindNotes();
