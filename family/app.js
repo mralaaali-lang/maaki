@@ -38,6 +38,11 @@ function entriesOf(id){ return (DATA.entries||[]).filter(function(e){return e.pe
 function byDateDesc(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); }
 function fmtDate(d){
   if(!d) return "بدون تاريخ";
+  var sd=String(d);
+  if(/^\d{4}-\d{2}$/.test(sd)){
+    try{ return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{month:"long",year:"numeric"}).format(new Date(+sd.slice(0,4),(+sd.slice(5,7))-1,1)); }
+    catch(e){ return sd; }
+  }
   var parts=String(d).split("-");
   var y=+parts[0], m=+parts[1]||1, day=+parts[2]||1;
   var dt=new Date(y,m-1,day);
@@ -46,7 +51,12 @@ function fmtDate(d){
 }
 function fmtShort(d){
   if(!d) return "";
-  var p=String(d).split("-"); var y=+p[0], m=+p[1]||1, day=+p[2]||1;
+  var sd=String(d);
+  if(/^\d{4}-\d{2}$/.test(sd)){
+    try{ return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{month:"long",year:"numeric"}).format(new Date(+sd.slice(0,4),(+sd.slice(5,7))-1,1)); }
+    catch(e){ return sd; }
+  }
+  var p=String(sd).split("-"); var y=+p[0], m=+p[1]||1, day=+p[2]||1;
   try{ return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{day:"numeric",month:"long"}).format(new Date(y,m-1,day)); }
   catch(e){ return d; }
 }
